@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Delivery Partners · {{ business_name }}{% endblock %}
+{% block page_title %}Delivery Partners{% endblock %}
+{% block page_subtitle %}Manage partner profiles, accounts, and balances{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('admin.partner_create') }}" class="btn btn-sm btn-primary">Add Delivery Partner</a>
+{% endblock %}
+
+{% block content %}
+<form method="get" class="panel p-3 mb-4 d-flex flex-wrap gap-3 align-items-end">
+  <div class="flex-grow-1" style="min-width: 220px;">
+    <label class="form-label small text-muted mb-1">Search by ID, name, or phone</label>
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="e.g. DP-1001 or Ravi">
+  </div>
+  <div>
+    <label class="form-label small text-muted mb-1">Account Status</label>
+    <select name="status" class="form-select form-select-sm">
+      <option value="all" {{ 'selected' if status == 'all' }}>All</option>
+      <option value="active" {{ 'selected' if status == 'active' }}>Active</option>
+      <option value="inactive" {{ 'selected' if status == 'inactive' }}>Inactive</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-sm btn-primary px-3">Search</button>
+  <a href="{{ url_for('admin.partners') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+</form>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table ledger-table">
+      <thead>
+        <tr>
+          <th>Partner ID</th>
+          <th>Full Name</th>
+          <th>Phone</th>
+          <th>Joined</th>
+          <th class="text-end">Deliveries</th>
+          <th class="text-end">Net Earnings</th>
+          <th class="text-end">Payable Balance</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in partners %}
+        {% set s = summaries[p.id] %}
+        <tr>
+          <td class="num fw-semibold">{{ p.partner_code }}{% if p.is_demo %} <span class="demo-tag">· Demo</span>{% endif %}</td>
+          <td>{{ p.full_name }}</td>
+          <td class="num small">{{ p.phone }}</td>
+          <td class="num small">{{ p.joining_date|date_in }}</td>
+          <td class="num text-end">{{ s.completed_deliveries }}</td>
+          <td class="num text-end">{{ s.net_earnings|inr }}</td>
+          <td class="num text-end fw-semibold">{{ s.outstanding_balance|inr }}</td>
+          <td><span class="status-text {{ 'status-active' if p.is_active else 'status-inactive' }}">{{ 'Active' if p.is_active else 'Inactive' }}</span></td>
+          <td class="text-end">
+            <a href="{{ url_for('admin.partner_detail', partner_id=p.id) }}" class="btn btn-sm btn-outline-secondary py-0 px-2">View</a>
+            <a href="{{ url_for('admin.partner_edit', partner_id=p.id) }}" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-5">No delivery partners found. <a href="{{ url_for('admin.partner_create') }}">Add your first partner</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="panel-header border-top border-bottom-0 justify-content-end">
+    <nav aria-label="Partner pages">
+      <ul class="pagination pagination-sm mb-0">
+        {% for pnum in pagination.iter_pages() %}
+          {% if pnum %}
+            <li class="page-item {{ 'active' if pnum == pagination.page }}">
+              <a class="page-link" href="{{ url_for('admin.partners', page=pnum, q=q, status=status) }}">{{ pnum }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

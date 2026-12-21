@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Database Connection Unavailable</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100 p-3">
+  <div class="bg-white border rounded p-4 p-md-5" style="max-width: 600px;">
+    <h1 class="h4 fw-bold mb-2">Cannot connect to MySQL database</h1>
+    <p class="text-muted small">The Flask server is running, but MySQL could not be reached. Please verify:</p>
+    <ol class="small text-muted mb-4">
+      <li>MySQL 8.0 or XAMPP MySQL/MariaDB is <strong>started</strong>.</li>
+      <li>Your <code>.env</code> file exists with accurate <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_NAME</code>, <code>DB_USER</code>, and <code>DB_PASSWORD</code>.</li>
+      <li>The database has been created using <code>database/01_create_database.sql</code>.</li>
+      <li>Test from your terminal using <code>flask test-db</code>.</li>
+    </ol>
+    <a href="/login" class="btn btn-primary btn-sm px-4">Retry Connection</a>
+  </div>
+</body>
+</html>

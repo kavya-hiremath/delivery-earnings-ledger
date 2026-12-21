@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" font-family="Consolas, Segoe UI, monospace">
+  <rect width="820" height="340" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <rect width="820" height="40" rx="10" fill="#0F1F3D"/>
+  <text x="20" y="25" fill="#FFFFFF" font-size="14" font-weight="700" font-family="Segoe UI, Arial">Visual Reference Illustration 2 · Editing .env in VS Code</text>
+  <text x="800" y="25" fill="#94A3B8" font-size="11" text-anchor="end" font-family="Segoe UI, Arial">Reference Diagram (No Real Secrets)</text>
+
+  <rect x="30" y="60" width="760" height="250" rx="6" fill="#0F172A"/>
+  <text x="50" y="88" font-size="12" fill="#94A3B8"># Copy .env.example -&gt; .env  (NEVER commit .env to GitHub)</text>
+  <text x="50" y="118" font-size="13" fill="#38BDF8">FLASK_SECRET_KEY=<tspan fill="#FDE68A">&lt;paste output of secrets.token_hex(32)&gt;</tspan></text>
+  <text x="50" y="148" font-size="13" fill="#38BDF8">DB_HOST=<tspan fill="#E2E8F0">127.0.0.1</tspan></text>
+  <text x="50" y="172" font-size="13" fill="#38BDF8">DB_PORT=<tspan fill="#E2E8F0">3306</tspan></text>
+  <text x="50" y="196" font-size="13" fill="#38BDF8">DB_NAME=<tspan fill="#86EFAC">delivery_ledger_db</tspan></text>
+  <text x="50" y="220" font-size="13" fill="#38BDF8">DB_USER=<tspan fill="#E2E8F0">root</tspan></text>
+  <text x="50" y="244" font-size="13" fill="#38BDF8">DB_PASSWORD=<tspan fill="#FDE68A">&lt;blank for default XAMPP | your password for MySQL 8.0&gt;</tspan></text>
+  <text x="50" y="282" font-size="12" fill="#94A3B8">TEST_DB_NAME=<tspan fill="#86EFAC">delivery_ledger_test_db</tspan>  # Keeps pytest away from real data</text>
+</svg>

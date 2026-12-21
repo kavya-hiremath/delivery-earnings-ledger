@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="820" height="340" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <rect width="820" height="40" rx="10" fill="#0F1F3D"/>
+  <text x="20" y="25" fill="#FFFFFF" font-size="14" font-weight="700">Visual Reference Illustration 1 · Starting MySQL in XAMPP Control Panel</text>
+  <text x="800" y="25" fill="#94A3B8" font-size="11" text-anchor="end">Reference Diagram (Not an OS Screenshot)</text>
+
+  <rect x="40" y="70" width="740" height="215" rx="6" fill="#FFFFFF" stroke="#94A3B8"/>
+  <rect x="40" y="70" width="740" height="32" rx="6" fill="#E2E8F0"/>
+  <text x="58" y="91" font-size="12" font-weight="600" fill="#1E293B">Module</text>
+  <text x="200" y="91" font-size="12" font-weight="600" fill="#1E293B">PID(s)</text>
+  <text x="310" y="91" font-size="12" font-weight="600" fill="#1E293B">Port(s)</text>
+  <text x="450" y="91" font-size="12" font-weight="600" fill="#1E293B">Actions</text>
+
+  <!-- Apache row -->
+  <rect x="52" y="114" width="120" height="30" rx="4" fill="#DCFCE7" stroke="#16A34A"/>
+  <text x="64" y="134" font-size="13" font-weight="600" fill="#166534">Apache</text>
+  <text x="200" y="134" font-size="12" fill="#334155">10420</text>
+  <text x="310" y="134" font-size="12" fill="#334155">80, 443</text>
+  <rect x="450" y="115" width="78" height="28" rx="4" fill="#F8FAFC" stroke="#64748B"/>
+  <text x="489" y="134" font-size="12" text-anchor="middle" fill="#0F172A">Stop</text>
+  <rect x="540" y="115" width="78" height="28" rx="4" fill="#F8FAFC" stroke="#64748B"/>
+  <text x="579" y="134" font-size="12" text-anchor="middle" fill="#0F172A">Admin</text>
+  <text x="635" y="134" font-size="11" fill="#475569">&lt;- Opens phpMyAdmin</text>
+
+  <!-- MySQL row -->
+  <rect x="52" y="164" width="120" height="30" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="64" y="184" font-size="13" font-weight="700" fill="#166534">MySQL</text>
+  <text x="200" y="184" font-size="12" fill="#334155">12988</text>
+  <text x="310" y="184" font-size="12" font-weight="700" fill="#1D4ED8">3306</text>
+  <rect x="450" y="165" width="78" height="28" rx="4" fill="#1D4ED8"/>
+  <text x="489" y="184" font-size="12" text-anchor="middle" fill="#FFFFFF" font-weight="600">Stop</text>
+  <text x="545" y="184" font-size="11" font-weight="600" fill="#1D4ED8">1. Click Start until green</text>
+
+  <!-- Status callout -->
+  <rect x="52" y="218" width="716" height="48" rx="4" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="68" y="240" font-size="12" fill="#1E3A8A" font-weight="600">Check Port 3306:</text>
+  <text x="180" y="240" font-size="12" fill="#1E40AF">Enter DB_PORT=3306 in your .env file. Keep XAMPP running while using the Flask website.</text>
+  <text x="68" y="256" font-size="11" fill="#475569">If using MySQL Community Server 8.0 instead of XAMPP, confirm MySQL80 service is Running in Windows services.msc.</text>
+</svg>

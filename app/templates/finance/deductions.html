@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Deductions · {{ business_name }}{% endblock %}
+{% block page_title %}Deductions Management{% endblock %}
+{% block page_subtitle %}Only approved deductions debit partner payable balances{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Add Deduction</h2></div>
+      <div class="panel-body">
+        <form method="post" data-lock-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Partner</label>
+            <select name="partner_id" class="form-select form-select-sm" required>
+              <option value="">Select partner...</option>
+              {% for p in partners %}<option value="{{ p.id }}">{{ p.partner_code }} - {{ p.full_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Date</label><input type="date" name="deduction_date" value="{{ today }}" class="form-control form-control-sm" required></div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Amount (₹)</label><input type="number" step="0.01" min="0.01" name="amount" class="form-control form-control-sm num" required></div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Category</label>
+            <select name="category" class="form-select form-select-sm" required>
+              <option>Advance recovery</option>
+              <option>Approved operational deduction</option>
+              <option>Correction</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Description</label><input type="text" name="description" class="form-control form-control-sm" required maxlength="255"></div>
+          <button class="btn btn-primary btn-sm w-100">Save Pending Deduction</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table ledger-table">
+          <thead><tr><th>ID</th><th>Date</th><th>Partner</th><th>Category</th><th class="text-end">Amount</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for d in items %}
+            <tr>
+              <td class="num small">{{ d.deduction_code }}</td>
+              <td class="num small">{{ d.deduction_date|date_in }}</td>
+              <td class="small">{{ d.partner.full_name }}</td>
+              <td class="small">{{ d.category }}<div class="text-muted" style="font-size:11.5px;">{{ d.description }}</div></td>
+              <td class="num text-end fw-semibold">{{ d.amount|inr }}</td>
+              <td><span class="status-text status-{{ d.status }}">{{ d.status|title }}</span></td>
+              <td class="text-end text-nowrap">
+                {% if d.status == 'pending' %}
+                <form method="post" action="{{ url_for('finance.deduction_approve', deduction_id=d.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-success py-0 px-2">Approve</button>
+                </form>
+                <form method="post" action="{{ url_for('finance.deduction_reject', deduction_id=d.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="reason" value="Rejected by administrator">
+                  <button class="btn btn-sm btn-outline-danger py-0 px-2">Reject</button>
+                </form>
+                {% else %}-{% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-5">No deductions recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

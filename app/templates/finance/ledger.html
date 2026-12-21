@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Individual Financial Ledger · {{ business_name }}{% endblock %}
+{% block page_title %}Individual Financial Ledger{% endblock %}
+{% block page_subtitle %}Credits increase payable balance · Debits reduce payable balance · Running Balance = Previous + Credit − Debit{% endblock %}
+
+{% block content %}
+<form method="get" class="panel p-3 mb-4 d-flex flex-wrap gap-3 align-items-end">
+  <div style="min-width: 240px;">
+    <label class="form-label small text-muted mb-1">Delivery Partner</label>
+    <select name="partner_id" class="form-select form-select-sm">
+      <option value="">All Partners</option>
+      {% for p in partners %}
+      <option value="{{ p.id }}" {{ 'selected' if partner_id == p.id }}>{{ p.partner_code }} - {{ p.full_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label small text-muted mb-1">Transaction Type</label>
+    <select name="tx_type" class="form-select form-select-sm">
+      <option value="">All Types</option>
+      {% for tt in ['delivery_earning','incentive','deduction','adjustment_credit','adjustment_debit','payment','reversal'] %}
+      <option value="{{ tt }}" {{ 'selected' if tx_type == tt }}>{{ tt.replace('_',' ')|title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div><label class="form-label small text-muted mb-1">From</label><input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm"></div>
+  <div><label class="form-label small text-muted mb-1">To</label><input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm"></div>
+  <button class="btn btn-sm btn-primary px-3">View Ledger</button>
+  <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary no-print">Print</button>
+</form>
+
+{% if summary and selected_partner %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Partner</div><div class="fw-semibold">{{ selected_partner.full_name }}</div><div class="kpi-meta num">{{ selected_partner.partner_code }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Net Earnings</div><div class="kpi-value">{{ summary.net_earnings|inr }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Total Paid</div><div class="kpi-value">{{ summary.payments|inr }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Closing Payable Balance</div><div class="kpi-value text-primary">{{ summary.outstanding_balance|inr }}</div></div></div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table ledger-table">
+      <thead>
+        <tr>
+          <th>TXN ID</th><th>Date</th><th>Partner</th><th>Type</th>
+          <th>Description</th><th>Source</th>
+          <th class="text-end">Credit (₹)</th><th class="text-end">Debit (₹)</th><th class="text-end">Running Bal. (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td class="num small">{{ e.transaction_code }}</td>
+          <td class="num small">{{ e.transaction_date|date_in }}</td>
+          <td class="num small">{{ e.partner.partner_code }}</td>
+          <td class="small">{{ e.transaction_type.replace('_',' ')|title }}</td>
+          <td class="small">{{ e.description }}</td>
+          <td class="num small">{{ e.source_code }}</td>
+          <td class="num text-end text-success">{{ e.credit_amount|inr if e.credit_amount > 0 else '-' }}</td>
+          <td class="num text-end text-danger">{{ e.debit_amount|inr if e.debit_amount > 0 else '-' }}</td>
+          <td class="num text-end fw-semibold">{{ e.running_balance|inr }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-5">No posted ledger transactions matched your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

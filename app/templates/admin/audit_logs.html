@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs · {{ business_name }}{% endblock %}
+{% block page_title %}System Audit Logs{% endblock %}
+{% block page_subtitle %}Traceable record of administrative and financial actions{% endblock %}
+
+{% block content %}
+<form method="get" class="panel p-3 mb-4 d-flex gap-2 align-items-end">
+  <div class="flex-grow-1" style="max-width: 320px;">
+    <label class="form-label small text-muted mb-1">Filter by Action</label>
+    <input type="search" name="action" value="{{ action_filter }}" class="form-control form-control-sm" placeholder="e.g. PAYMENT or DELIVERY">
+  </div>
+  <button class="btn btn-sm btn-primary px-3">Filter</button>
+  <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+</form>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table ledger-table">
+      <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Previous</th><th>New Value</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="num small text-nowrap">{{ log.created_at|datetime_in }}</td>
+          <td class="small">{{ log.actor.username if log.actor else 'System' }}</td>
+          <td class="num small fw-semibold">{{ log.action }}</td>
+          <td class="small">{{ log.entity_type }} · <span class="num">{{ log.entity_id }}</span></td>
+          <td class="small text-muted" style="max-width: 220px; word-break: break-word;">{{ log.previous_value or '-' }}</td>
+          <td class="small" style="max-width: 260px; word-break: break-word;">{{ log.new_value or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No audit entries recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My {{ section|title }} · {{ business_name }}{% endblock %}
+{% block page_title %}My {{ section|title }}{% endblock %}
+{% block page_subtitle %}{{ partner.partner_code }} · Read-only personal history{% endblock %}
+
+{% block content %}
+<form method="get" class="panel p-3 mb-4 d-flex flex-wrap gap-3 align-items-end">
+  <div><label class="form-label small text-muted mb-1">From Date</label><input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm"></div>
+  <div><label class="form-label small text-muted mb-1">To Date</label><input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm"></div>
+  <button class="btn btn-sm btn-primary px-3">Filter</button>
+  <a href="{{ url_for('partner.records', section=section) }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+</form>
+
+<div class="panel">
+  <div class="table-responsive">
+    {% if section == 'deliveries' %}
+      <table class="table ledger-table">
+        <thead><tr><th>Record ID</th><th>Date</th><th class="text-end">Deliveries</th><th class="text-end">Rate</th><th class="text-end">Earnings</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr><td class="num small">{{ r.record_code }}</td><td class="num small">{{ r.delivery_date|date_in }}</td><td class="num text-end">{{ r.completed_deliveries }}</td><td class="num text-end">{{ r.applied_rate|inr }}</td><td class="num text-end fw-semibold">{{ r.calculated_earnings|inr }}</td><td><span class="status-text status-{{ r.status }}">{{ r.status|title }}</span></td></tr>
+          {% else %}<tr><td colspan="6" class="text-center text-muted py-5">No delivery records in this range.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    {% elif section == 'incentives' %}
+      <table class="table ledger-table">
+        <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Description</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr><td class="num small">{{ r.incentive_code }}</td><td class="num small">{{ r.incentive_date|date_in }}</td><td class="small">{{ r.category }}</td><td class="small">{{ r.description }}</td><td class="num text-end">{{ r.amount|inr }}</td><td><span class="status-text status-{{ r.status }}">{{ r.status|title }}</span></td></tr>
+          {% else %}<tr><td colspan="6" class="text-center text-muted py-5">No incentives in this range.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    {% elif section == 'deductions' %}
+      <table class="table ledger-table">
+        <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Description</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr><td class="num small">{{ r.deduction_code }}</td><td class="num small">{{ r.deduction_date|date_in }}</td><td class="small">{{ r.category }}</td><td class="small">{{ r.description }}</td><td class="num text-end">{{ r.amount|inr }}</td><td><span class="status-text status-{{ r.status }}">{{ r.status|title }}</span></td></tr>
+          {% else %}<tr><td colspan="6" class="text-center text-muted py-5">No deductions in this range.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    {% elif section == 'payments' %}
+      <table class="table ledger-table">
+        <thead><tr><th>Payment ID</th><th>Date</th><th>Method</th><th>Reference</th><th class="text-end">Amount</th><th>Status</th><th class="text-end">Receipt</th></tr></thead>
+        <tbody>
+          {% for p in rows %}
+          <tr><td class="num small">{{ p.payment_code }}</td><td class="num small">{{ p.payment_date|date_in }}</td><td class="small">{{ p.payment_method }}</td><td class="num small">{{ p.reference_number or '-' }}</td><td class="num text-end fw-semibold">{{ p.amount|inr }}</td><td><span class="status-text status-{{ p.status }}">{{ p.status|title }}</span></td><td class="text-end"><a href="{{ url_for('partner.payment_receipt', payment_id=p.id) }}" class="small">Print</a></td></tr>
+          {% else %}<tr><td colspan="7" class="text-center text-muted py-5">No payments in this range.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    {% elif section == 'ledger' %}
+      <table class="table ledger-table">
+        <thead><tr><th>TXN ID</th><th>Date</th><th>Type</th><th>Description</th><th class="text-end">Credit</th><th class="text-end">Debit</th><th class="text-end">Running Bal.</th></tr></thead>
+        <tbody>
+          {% for e in rows %}
+          <tr><td class="num small">{{ e.transaction_code }}</td><td class="num small">{{ e.transaction_date|date_in }}</td><td class="small">{{ e.transaction_type.replace('_',' ')|title }}</td><td class="small">{{ e.description }}</td><td class="num text-end text-success">{{ e.credit_amount|inr if e.credit_amount > 0 else '-' }}</td><td class="num text-end text-danger">{{ e.debit_amount|inr if e.debit_amount > 0 else '-' }}</td><td class="num text-end fw-semibold">{{ e.running_balance|inr }}</td></tr>
+          {% else %}<tr><td colspan="7" class="text-center text-muted py-5">No ledger entries in this range.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

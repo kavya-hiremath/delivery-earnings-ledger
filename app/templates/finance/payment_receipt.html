@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ payment.payment_code }} · {{ business_name }}{% endblock %}
+{% block page_title %}Payment Receipt{% endblock %}
+{% block page_subtitle %}{{ payment.payment_code }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ back_url }}" class="btn btn-sm btn-outline-secondary no-print">Back</a>
+  <button type="button" onclick="window.print()" class="btn btn-sm btn-primary no-print">Print Receipt</button>
+{% endblock %}
+
+{% block content %}
+<div class="panel mx-auto" style="max-width: 720px;">
+  <div class="panel-body p-4 p-md-5">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+      <div>
+        <h2 class="h5 fw-bold mb-1">{{ business_name }}</h2>
+        <div class="text-muted small">Official Payment Record Receipt</div>
+      </div>
+      <div class="text-end">
+        <div class="num fw-bold">{{ payment.payment_code }}</div>
+        <div class="num small text-muted">{{ payment.payment_date|date_in }}</div>
+      </div>
+    </div>
+
+    <div class="row g-3 small mb-4">
+      <div class="col-md-6"><span class="text-muted d-block">Paid To</span><span class="fw-semibold">{{ payment.partner.full_name }} ({{ payment.partner.partner_code }})</span></div>
+      <div class="col-md-6"><span class="text-muted d-block">Status</span><span class="status-text status-{{ payment.status }}">{{ payment.status|title }}</span></div>
+      <div class="col-md-6"><span class="text-muted d-block">Payment Method</span><span>{{ payment.payment_method }}</span></div>
+      <div class="col-md-6"><span class="text-muted d-block">Reference Number</span><span class="num">{{ payment.reference_number or '-' }}</span></div>
+      {% if payment.notes %}<div class="col-12"><span class="text-muted d-block">Notes</span><span>{{ payment.notes }}</span></div>{% endif %}
+      {% if payment.reversal_reason %}<div class="col-12"><span class="text-muted d-block">Reversal Reason</span><span class="text-danger fw-semibold">{{ payment.reversal_reason }}</span></div>{% endif %}
+    </div>
+
+    <div class="border rounded p-3 bg-light d-flex justify-content-between align-items-center mb-3">
+      <span class="fw-semibold">Amount Recorded</span>
+      <span class="num fs-4 fw-bold">{{ payment.amount|inr }}</span>
+    </div>
+    <div class="d-flex justify-content-between small text-muted border-bottom pb-3 mb-3">
+      <span>Partner Current Payable Balance (from Ledger)</span>
+      <span class="num fw-semibold">{{ current_balance|inr }}</span>
+    </div>
+    <p class="small text-muted mb-0">Recorded by {{ payment.recorder.full_name }} · This receipt records a completed payout entry and does not initiate a bank transfer.</p>
+  </div>
+</div>
+{% endblock %}

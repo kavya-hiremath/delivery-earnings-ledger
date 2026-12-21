@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Earnings Summary · {{ business_name }}{% endblock %}
+{% block page_title %}Earnings Management{% endblock %}
+{% block page_subtitle %}Net Earnings = Deliveries + Incentives + Positive Adjustments − Deductions − Negative Adjustments{% endblock %}
+
+{% block content %}
+<form method="get" class="panel p-3 mb-4 d-flex flex-wrap gap-3 align-items-end">
+  <div><label class="form-label small text-muted mb-1">From Date</label><input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm"></div>
+  <div><label class="form-label small text-muted mb-1">To Date</label><input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm"></div>
+  <button class="btn btn-sm btn-primary px-3">Apply</button>
+  <a href="{{ url_for('finance.earnings') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-2"><div class="kpi-card"><div class="kpi-label">Delivery Earnings</div><div class="kpi-value">{{ overall.delivery_earnings|inr }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="kpi-card"><div class="kpi-label">Incentives</div><div class="kpi-value">{{ overall.incentives|inr }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="kpi-card"><div class="kpi-label">Adjustments (+)</div><div class="kpi-value">{{ overall.positive_adjustments|inr }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="kpi-card"><div class="kpi-label">Deductions</div><div class="kpi-value">{{ overall.deductions|inr }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="kpi-card"><div class="kpi-label">Net Earnings</div><div class="kpi-value">{{ overall.net_earnings|inr }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="kpi-card"><div class="kpi-label">Outstanding</div><div class="kpi-value text-primary">{{ overall.outstanding_balance|inr }}</div></div></div>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table ledger-table">
+      <thead>
+        <tr>
+          <th>Partner ID</th><th>Name</th><th class="text-end">Deliveries</th>
+          <th class="text-end">Delivery Earn.</th><th class="text-end">Incentives</th>
+          <th class="text-end">Deductions</th><th class="text-end">Net Earnings</th>
+          <th class="text-end">Payments</th><th class="text-end">Outstanding</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in breakdown %}
+        {% set p = row.partner %}{% set s = row.summary %}
+        <tr>
+          <td class="num fw-semibold"><a href="{{ url_for('finance.ledger', partner_id=p.id) }}" class="text-decoration-none">{{ p.partner_code }}</a></td>
+          <td>{{ p.full_name }}</td>
+          <td class="num text-end">{{ s.completed_deliveries }}</td>
+          <td class="num text-end">{{ s.delivery_earnings|inr }}</td>
+          <td class="num text-end">{{ s.incentives|inr }}</td>
+          <td class="num text-end">{{ s.deductions|inr }}</td>
+          <td class="num text-end fw-semibold">{{ s.net_earnings|inr }}</td>
+          <td class="num text-end">{{ s.payments|inr }}</td>
+          <td class="num text-end fw-semibold text-primary">{{ s.outstanding_balance|inr }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No earnings records available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

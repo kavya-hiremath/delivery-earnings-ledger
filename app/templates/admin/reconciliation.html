@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Balance Reconciliation · {{ business_name }}{% endblock %}
+{% block page_title %}Ledger Balance Reconciliation{% endblock %}
+{% block page_subtitle %}Verifies that authoritative ledger totals match approved source records{% endblock %}
+
+{% block content %}
+<div class="alert {{ 'alert-success' if total_unbalanced == 0 else 'alert-danger' }} small">
+  {% if total_unbalanced == 0 %}
+    All {{ rows|length }} partner ledger(s) reconcile with ₹0.00 variance.
+  {% else %}
+    {{ total_unbalanced }} partner ledger(s) show a discrepancy requiring investigation.
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table ledger-table">
+      <thead>
+        <tr>
+          <th>Partner ID</th>
+          <th>Name</th>
+          <th class="text-end">Ledger Credits</th>
+          <th class="text-end">Ledger Debits</th>
+          <th class="text-end">Ledger Balance</th>
+          <th class="text-end">Source Balance</th>
+          <th class="text-end">Difference</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="num fw-semibold">{{ r.partner_code }}{% if r.is_demo %} <span class="demo-tag">· Demo</span>{% endif %}</td>
+          <td>{{ r.full_name }}</td>
+          <td class="num text-end">{{ r.ledger_credits|inr }}</td>
+          <td class="num text-end">{{ r.ledger_debits|inr }}</td>
+          <td class="num text-end">{{ r.ledger_balance|inr }}</td>
+          <td class="num text-end">{{ r.source_balance|inr }}</td>
+          <td class="num text-end">{{ r.difference|inr }}</td>
+          <td><span class="status-text {{ 'status-balanced' if r.is_balanced else 'status-mismatch' }}">{{ 'Balanced' if r.is_balanced else 'Mismatch' }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No partners available to reconcile.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

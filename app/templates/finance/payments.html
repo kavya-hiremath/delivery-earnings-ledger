@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Payments · {{ business_name }}{% endblock %}
+{% block page_title %}Payment Recording &amp; Payout History{% endblock %}
+{% block page_subtitle %}Records payouts already made (no online money transfer is initiated){% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Record Payment</h2></div>
+      <div class="panel-body">
+        <form method="post" data-lock-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="idempotency_token" value="{{ idempotency_token }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Delivery Partner</label>
+            <select name="partner_id" id="paymentPartnerSelect" class="form-select form-select-sm" required>
+              <option value="">Select partner...</option>
+              {% for p in partners %}
+              <option value="{{ p.id }}">{{ p.partner_code }} - {{ p.full_name }} (Bal: {{ balances[p.id]|inr }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="p-2 bg-light border rounded small fw-semibold mb-3" id="livePayableBalance">Select a partner to view current payable balance.</div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Payment Amount (₹)</label><input type="number" step="0.01" min="0.01" name="amount" id="paymentAmountInput" class="form-control form-control-sm num" required></div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Payment Date</label><input type="date" name="payment_date" value="{{ today }}" class="form-control form-control-sm" required></div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Payment Method</label>
+            <select name="payment_method" class="form-select form-select-sm" required>
+              <option>UPI</option>
+              <option>Bank Transfer</option>
+              <option>Cash</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Transaction Reference (optional)</label><input type="text" name="reference_number" class="form-control form-control-sm num" maxlength="80"></div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Notes (optional)</label><textarea name="notes" class="form-control form-control-sm" rows="2"></textarea></div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Record Payment</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Payment History</h2></div>
+      <div class="table-responsive">
+        <table class="table ledger-table">
+          <thead><tr><th>Payment ID</th><th>Date</th><th>Partner</th><th>Method</th><th class="text-end">Amount</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td class="num small">{{ p.payment_code }}{% if p.is_demo %} <span class="demo-tag">· Demo</span>{% endif %}</td>
+              <td class="num small">{{ p.payment_date|date_in }}</td>
+              <td class="small">{{ p.partner.full_name }}</td>
+              <td class="small">{{ p.payment_method }}{% if p.reference_number %}<div class="text-muted num" style="font-size:11px;">{{ p.reference_number }}</div>{% endif %}</td>
+              <td class="num text-end fw-semibold">{{ p.amount|inr }}</td>
+              <td><span class="status-text status-{{ p.status }}">{{ p.status|title }}</span></td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('finance.payment_receipt', payment_id=p.id) }}" class="btn btn-sm btn-outline-secondary py-0 px-2">Receipt</a>
+                {% if p.status == 'paid' %}
+                <form method="post" action="{{ url_for('finance.payment_reverse', payment_id=p.id) }}" class="d-inline" data-confirm="Reverse payment {{ p.payment_code }} with an offsetting credit in the ledger?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="reason" value="Administrative payment reversal">
+                  <button class="btn btn-sm btn-outline-danger py-0 px-2">Reverse</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-5">No payments recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/forms.js') }}"></script>
+{% endblock %}

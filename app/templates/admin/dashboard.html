@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard · {{ business_name }}{% endblock %}
+{% block body_attrs %}data-scope="{{ data_scope }}"{% endblock %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+{% block page_subtitle %}Live financial summary from MySQL{% if demo_count > 0 %} · Includes {{ demo_count }} demo partner(s){% endif %}{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('finance.deliveries') }}" class="btn btn-sm btn-outline-secondary">Add Delivery</a>
+  <a href="{{ url_for('finance.payments') }}" class="btn btn-sm btn-primary">Record Payment</a>
+{% endblock %}
+
+{% block content %}
+<form method="get" class="panel mb-4 p-3 d-flex flex-wrap align-items-end gap-3">
+  <div>
+    <label class="form-label small text-muted mb-1">From Date</label>
+    <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+  </div>
+  <div>
+    <label class="form-label small text-muted mb-1">To Date</label>
+    <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+  </div>
+  <div>
+    <label class="form-label small text-muted mb-1">Data Scope</label>
+    <select name="scope" class="form-select form-select-sm">
+      <option value="all" {{ 'selected' if data_scope == 'all' }}>All Records (Real + Demo)</option>
+      <option value="real" {{ 'selected' if data_scope == 'real' }}>Real Records Only</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-sm btn-primary px-3">Apply Filter</button>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Total Partners</div><div class="kpi-value">{{ total_partners }}</div><div class="kpi-meta">{{ active_partners }} active accounts</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Active Partners</div><div class="kpi-value">{{ active_partners }}</div><div class="kpi-meta">Allowed to receive entries</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Completed Deliveries</div><div class="kpi-value">{{ summary.completed_deliveries }}</div><div class="kpi-meta">Approved records only</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Delivery Earnings</div><div class="kpi-value">{{ summary.delivery_earnings|inr }}</div><div class="kpi-meta">Qty × frozen rate</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Total Incentives</div><div class="kpi-value">{{ summary.incentives|inr }}</div><div class="kpi-meta">Approved credits</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Total Deductions</div><div class="kpi-value">{{ summary.deductions|inr }}</div><div class="kpi-meta">Approved debits</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Payments Recorded</div><div class="kpi-value">{{ summary.payments|inr }}</div><div class="kpi-meta">Successfully recorded</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Outstanding Payable</div><div class="kpi-value text-primary">{{ summary.outstanding_balance|inr }}</div><div class="kpi-meta">Net earnings minus paid</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Daily Delivery Activity (Last 14 Days)</h2></div>
+      <div class="panel-body" style="height: 260px;"><canvas id="dailyDeliveriesChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Monthly Earnings vs Payments</h2></div>
+      <div class="panel-body" style="height: 260px;"><canvas id="monthlyOverviewChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h2 class="h6 fw-semibold mb-0">Pending Delivery Approvals</h2>
+        <a href="{{ url_for('finance.deliveries', status='pending') }}" class="small text-decoration-none">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table ledger-table">
+          <thead><tr><th>ID</th><th>Date</th><th>Partner</th><th class="text-end">Qty</th><th class="text-end">Earnings</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for r in pending_deliveries %}
+            <tr>
+              <td class="num small">{{ r.record_code }}{% if r.is_demo %} <span class="demo-tag">· Demo</span>{% endif %}</td>
+              <td class="num small">{{ r.delivery_date|date_in }}</td>
+              <td>{{ r.partner.full_name }}</td>
+              <td class="num text-end">{{ r.completed_deliveries }}</td>
+              <td class="num text-end">{{ r.calculated_earnings|inr }}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('finance.delivery_approve', record_id=r.id) }}" class="d-inline" data-lock-submit>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-success py-0 px-2">Approve</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No delivery records waiting for approval.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Pending Incentives &amp; Deductions</h2></div>
+      <div class="panel-body p-0">
+        <table class="table ledger-table">
+          <thead><tr><th>Type</th><th>Partner</th><th class="text-end">Amount</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for inc in pending_incentives %}
+            <tr>
+              <td class="small">Incentive</td>
+              <td class="small">{{ inc.partner.full_name }}</td>
+              <td class="num text-end">{{ inc.amount|inr }}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('finance.incentive_approve', incentive_id=inc.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-success py-0 px-2">Approve</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            {% for ded in pending_deductions %}
+            <tr>
+              <td class="small">Deduction</td>
+              <td class="small">{{ ded.partner.full_name }}</td>
+              <td class="num text-end">{{ ded.amount|inr }}</td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('finance.deduction_approve', deduction_id=ded.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-success py-0 px-2">Approve</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not pending_incentives and not pending_deductions %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No pending incentives or deductions.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Recent Delivery Entries</h2></div>
+      <div class="table-responsive">
+        <table class="table ledger-table">
+          <thead><tr><th>Date</th><th>Partner</th><th class="text-end">Qty</th><th class="text-end">Earnings</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in recent_deliveries %}
+            <tr>
+              <td class="num small">{{ r.delivery_date|date_in }}</td>
+              <td>{{ r.partner.full_name }}</td>
+              <td class="num text-end">{{ r.completed_deliveries }}</td>
+              <td class="num text-end">{{ r.calculated_earnings|inr }}</td>
+              <td><span class="status-text status-{{ r.status }}">{{ r.status|title }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No deliveries logged yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Recent Payment Transactions</h2></div>
+      <div class="table-responsive">
+        <table class="table ledger-table">
+          <thead><tr><th>Date</th><th>Partner</th><th>Method</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for p in recent_payments %}
+            <tr>
+              <td class="num small">{{ p.payment_date|date_in }}</td>
+              <td>{{ p.partner.full_name }}</td>
+              <td class="small">{{ p.payment_method }}</td>
+              <td class="num text-end">{{ p.amount|inr }}</td>
+              <td><span class="status-text status-{{ p.status }}">{{ p.status|title }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No payments recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

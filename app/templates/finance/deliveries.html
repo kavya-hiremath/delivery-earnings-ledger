@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Delivery Records · {{ business_name }}{% endblock %}
+{% block page_title %}Delivery Records{% endblock %}
+{% block page_subtitle %}Only approved deliveries affect earnings and partner ledgers{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Add Delivery Record</h2></div>
+      <div class="panel-body">
+        <form method="post" data-lock-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Delivery Partner</label>
+            <select name="partner_id" id="deliveryPartnerSelect" class="form-select form-select-sm" required>
+              <option value="">Select partner...</option>
+              {% for p in partners %}
+              <option value="{{ p.id }}">{{ p.partner_code }} - {{ p.full_name }}{{ ' [Demo]' if p.is_demo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Delivery Date</label>
+            <input type="date" name="delivery_date" id="deliveryDateInput" class="form-control form-control-sm" value="{{ today }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Completed Deliveries</label>
+            <input type="number" name="completed_deliveries" id="deliveryQtyInput" class="form-control form-control-sm num" min="1" required placeholder="e.g. 45">
+          </div>
+          <div class="p-2 bg-light border rounded mb-3 small">
+            <div class="d-flex justify-content-between"><span class="text-muted">Applicable Rate:</span><span class="num fw-semibold" id="ratePreviewText">-</span></div>
+            <div class="d-flex justify-content-between mt-1"><span class="text-muted">Estimated Earnings:</span><span class="num fw-semibold" id="earningsPreviewText">₹0.00</span></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Batch / Reference (optional)</label>
+            <input type="text" name="batch_reference" class="form-control form-control-sm" maxlength="60">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Notes (optional)</label>
+            <textarea name="notes" class="form-control form-control-sm" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Save Pending Record</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <form method="get" class="panel p-3 mb-3 d-flex flex-wrap gap-2 align-items-end">
+      <div>
+        <label class="form-label small text-muted mb-1">Partner</label>
+        <select name="partner_id" class="form-select form-select-sm">
+          <option value="">All Partners</option>
+          {% for p in partners %}
+          <option value="{{ p.id }}" {{ 'selected' if partner_filter == p.id }}>{{ p.partner_code }} - {{ p.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label small text-muted mb-1">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for st in ['pending','approved','rejected','voided'] %}
+          <option value="{{ st }}" {{ 'selected' if status_filter == st }}>{{ st|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label small text-muted mb-1">From</label>
+        <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+      </div>
+      <div>
+        <label class="form-label small text-muted mb-1">To</label>
+        <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+      </div>
+      <button class="btn btn-sm btn-primary">Filter</button>
+    </form>
+
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table ledger-table">
+          <thead><tr><th>ID</th><th>Date</th><th>Partner</th><th class="text-end">Qty</th><th class="text-end">Rate</th><th class="text-end">Earnings</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td class="num small"><a href="{{ url_for('finance.delivery_detail', record_id=r.id) }}" class="text-decoration-none">{{ r.record_code }}</a>{% if r.is_demo %} <span class="demo-tag">· Demo</span>{% endif %}</td>
+              <td class="num small">{{ r.delivery_date|date_in }}</td>
+              <td class="small">{{ r.partner.full_name }}</td>
+              <td class="num text-end">{{ r.completed_deliveries }}</td>
+              <td class="num text-end">{{ r.applied_rate|inr }}</td>
+              <td class="num text-end fw-semibold">{{ r.calculated_earnings|inr }}</td>
+              <td><span class="status-text status-{{ r.status }}">{{ r.status|title }}</span></td>
+              <td class="text-end text-nowrap">
+                {% if r.status == 'pending' %}
+                <form method="post" action="{{ url_for('finance.delivery_approve', record_id=r.id) }}" class="d-inline" data-lock-submit>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-success py-0 px-2">Approve</button>
+                </form>
+                <a href="{{ url_for('finance.delivery_detail', record_id=r.id) }}" class="btn btn-sm btn-outline-secondary py-0 px-2">Review</a>
+                {% else %}
+                <a href="{{ url_for('finance.delivery_detail', record_id=r.id) }}" class="small text-decoration-none">Details</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-5">No delivery records found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/forms.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ record.record_code }} · {{ business_name }}{% endblock %}
+{% block page_title %}Delivery Record {{ record.record_code }}{% endblock %}
+{% block page_subtitle %}{{ record.partner.partner_code }} · {{ record.partner.full_name }} · {{ record.delivery_date|date_in }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('finance.deliveries') }}" class="btn btn-sm btn-outline-secondary">Back to Deliveries</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Record Details</h2><span class="status-text status-{{ record.status }}">{{ record.status|title }}</span></div>
+      <div class="panel-body row g-3 small">
+        <div class="col-6 col-md-4"><span class="text-muted d-block">Completed Deliveries</span><span class="num fw-semibold fs-6">{{ record.completed_deliveries }}</span></div>
+        <div class="col-6 col-md-4"><span class="text-muted d-block">Frozen Rate</span><span class="num fw-semibold fs-6">{{ record.applied_rate|inr }}</span></div>
+        <div class="col-12 col-md-4"><span class="text-muted d-block">Calculated Earnings</span><span class="num fw-semibold fs-6 text-primary">{{ record.calculated_earnings|inr }}</span></div>
+        <div class="col-md-6"><span class="text-muted d-block">Batch Reference</span><span>{{ record.batch_reference or '-' }}</span></div>
+        <div class="col-md-6"><span class="text-muted d-block">Approved By</span><span>{{ record.approver.username if record.approver else '-' }}</span></div>
+        <div class="col-12"><span class="text-muted d-block">Notes</span><span>{{ record.notes or '-' }}</span></div>
+        {% if record.rejection_reason %}
+        <div class="col-12"><span class="text-muted d-block">Rejection / Void Reason</span><span class="text-danger fw-semibold">{{ record.rejection_reason }}</span></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if record.status == 'pending' %}
+    <div class="panel mb-3">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Approve or Reject</h2></div>
+      <div class="panel-body">
+        <form method="post" action="{{ url_for('finance.delivery_approve', record_id=record.id) }}" class="mb-3" data-lock-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-success btn-sm w-100">Approve &amp; Post {{ record.calculated_earnings|inr }} to Ledger</button>
+        </form>
+        <form method="post" action="{{ url_for('finance.delivery_reject', record_id=record.id) }}" class="border-top pt-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label small fw-semibold">Rejection Reason</label>
+          <input type="text" name="reason" class="form-control form-control-sm mb-2" required maxlength="255" placeholder="Explain why this record is rejected">
+          <button class="btn btn-outline-danger btn-sm w-100">Reject Record</button>
+        </form>
+      </div>
+    </div>
+    {% elif record.status == 'approved' %}
+    <div class="panel mb-3">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Controlled Correction (Reversal)</h2></div>
+      <div class="panel-body">
+        <p class="small text-muted">Approved records cannot be silently edited or deleted. Voiding posts an offsetting debit reversal in the ledger.</p>
+        <form method="post" action="{{ url_for('finance.delivery_void', record_id=record.id) }}" data-confirm="Void this approved delivery and post a reversal debit?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="reason" class="form-control form-control-sm mb-2" required maxlength="255" placeholder="Correction / void reason">
+          <button class="btn btn-outline-danger btn-sm w-100">Void with Reversal Entry</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Linked Ledger Entries</h2></div>
+      <div class="table-responsive">
+        <table class="table ledger-table">
+          <thead><tr><th>TXN ID</th><th>Nature</th><th class="text-end">Credit</th><th class="text-end">Debit</th></tr></thead>
+          <tbody>
+            {% for e in ledger_entries %}
+            <tr>
+              <td class="num small">{{ e.transaction_code }}</td>
+              <td class="small">{{ e.entry_nature|title }}</td>
+              <td class="num text-end">{{ e.credit_amount|inr }}</td>
+              <td class="num text-end">{{ e.debit_amount|inr }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Not posted to ledger yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

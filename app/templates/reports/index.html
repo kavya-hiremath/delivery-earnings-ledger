@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Reports · {{ business_name }}{% endblock %}
+{% block page_title %}Financial Reports &amp; Exports{% endblock %}
+{% block page_subtitle %}{{ report.title }} · Generated {{ report.generated_on }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('reports.print_view', **filters) }}" target="_blank" class="btn btn-sm btn-outline-secondary">Print View</a>
+  <a href="{{ url_for('reports.export_csv', **filters) }}" class="btn btn-sm btn-outline-primary">Download CSV</a>
+  <a href="{{ url_for('reports.export_pdf', **filters) }}" class="btn btn-sm btn-primary">Download PDF</a>
+{% endblock %}
+
+{% block content %}
+<form method="get" class="panel p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small text-muted mb-1">Report Type</label>
+      <select name="type" class="form-select form-select-sm">
+        {% for key, label in report_types.items() %}
+        <option value="{{ key }}" {{ 'selected' if filters.type == key }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">Start Date</label>
+      <input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">End Date</label>
+      <input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">Partner</label>
+      <select name="partner_id" class="form-select form-select-sm">
+        <option value="">All Partners</option>
+        {% for p in partners %}
+        <option value="{{ p.id }}" {{ 'selected' if filters.partner_id == p.id }}>{{ p.partner_code }} - {{ p.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">Scope</label>
+      <select name="scope" class="form-select form-select-sm">
+        <option value="all" {{ 'selected' if filters.scope == 'all' }}>All Data</option>
+        <option value="real" {{ 'selected' if filters.scope == 'real' }}>Real Only</option>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <button class="btn btn-sm btn-primary w-100">Run</button>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  {% for label, value in report.totals.items() %}
+  <div class="col-6 col-lg-4">
+    <div class="kpi-card">
+      <div class="kpi-label">{{ label }}</div>
+      <div class="kpi-value">{{ value }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2 class="h6 fw-semibold mb-0">{{ report.title }}</h2><span class="small text-muted">{{ report.rows|length }} row(s)</span></div>
+  <div class="table-responsive">
+    <table class="table ledger-table">
+      <thead><tr>{% for h in report.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in report.rows %}
+        <tr>{% for cell in row %}<td class="small {{ 'num' if '₹' in cell or loop.index0 == 0 }}">{{ cell }}</td>{% endfor %}</tr>
+        {% else %}
+        <tr><td colspan="{{ report.headers|length }}" class="text-center text-muted py-5">No records matched the selected report filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

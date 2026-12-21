@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="820" height="260" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <rect width="820" height="40" rx="10" fill="#0F1F3D"/>
+  <text x="20" y="25" fill="#FFFFFF" font-size="14" font-weight="700">Visual Reference Illustration 4 · Opening &amp; Stopping the App</text>
+  <text x="800" y="25" fill="#94A3B8" font-size="11" text-anchor="end">Reference Diagram</text>
+
+  <!-- Step boxes -->
+  <g transform="translate(32,74)">
+    <rect width="170" height="115" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="16" y="30" font-size="12" font-weight="700" fill="#1D4ED8">1. Start MySQL</text>
+    <text x="16" y="54" font-size="11.5" fill="#334155">XAMPP Control Panel</text>
+    <text x="16" y="72" font-size="11.5" fill="#334155">or MySQL 8.0 Service</text>
+    <text x="16" y="96" font-size="11" fill="#15803D" font-weight="600">Port 3306 Active</text>
+  </g>
+  <text x="215" y="138" font-size="20" fill="#64748B">-&gt;</text>
+  <g transform="translate(242,74)">
+    <rect width="170" height="115" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="16" y="30" font-size="12" font-weight="700" fill="#1D4ED8">2. Run run.bat</text>
+    <text x="16" y="54" font-size="11.5" fill="#334155">Checks venv &amp; .env</text>
+    <text x="16" y="72" font-size="11.5" fill="#334155">Tests MySQL link</text>
+    <text x="16" y="96" font-size="11" fill="#0F172A" font-weight="600">Starts Flask Server</text>
+  </g>
+  <text x="425" y="138" font-size="20" fill="#64748B">-&gt;</text>
+  <g transform="translate(452,74)">
+    <rect width="170" height="115" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
+    <text x="16" y="30" font-size="12" font-weight="700" fill="#15803D">3. Open Chrome</text>
+    <text x="16" y="58" font-size="11.5" fill="#0F172A" font-weight="600">http://127.0.0.1:5000</text>
+    <text x="16" y="80" font-size="11" fill="#475569">Admin -&gt; /admin/dashboard</text>
+    <text x="16" y="96" font-size="11" fill="#475569">Partner -&gt; /partner/dashboard</text>
+  </g>
+  <text x="635" y="138" font-size="20" fill="#64748B">-&gt;</text>
+  <g transform="translate(662,74)">
+    <rect width="130" height="115" rx="8" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.5"/>
+    <text x="14" y="30" font-size="12" font-weight="700" fill="#B91C1C">4. Stop Safely</text>
+    <text x="14" y="56" font-size="11.5" fill="#334155">Click terminal</text>
+    <text x="14" y="76" font-size="11.5" fill="#0F172A" font-weight="700">Press CTRL + C</text>
+    <text x="14" y="96" font-size="11" fill="#475569">Wait for prompt</text>
+  </g>
+  <text x="410" y="232" font-size="11.5" text-anchor="middle" fill="#475569">Keep the terminal window open while using the application in Chrome.</text>
+</svg>

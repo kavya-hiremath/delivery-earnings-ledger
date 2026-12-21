@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ business_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+  {% block head_extra %}{% endblock %}
+</head>
+<body {% block body_attrs %}{% endblock %}>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="app-shell">
+  <aside class="app-sidebar no-print" id="appSidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-title">Delivery Ledger</div>
+      <div class="sidebar-brand-sub">Earnings &amp; Payments</div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Primary Navigation">
+      {% if current_user and current_user.role == 'admin' %}
+        <div class="sidebar-section-label">Overview</div>
+        <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}">Dashboard</a>
+        <a href="{{ url_for('admin.partners') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.partner') }}">Partners</a>
+        <a href="{{ url_for('admin.rates') }}" class="{{ 'active' if request.endpoint == 'admin.rates' }}">Delivery Rates</a>
+
+        <div class="sidebar-section-label">Transactions</div>
+        <a href="{{ url_for('finance.deliveries') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('finance.deliver') }}">Deliveries</a>
+        <a href="{{ url_for('finance.earnings') }}" class="{{ 'active' if request.endpoint == 'finance.earnings' }}">Earnings Summary</a>
+        <a href="{{ url_for('finance.incentives') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('finance.incentive') }}">Incentives</a>
+        <a href="{{ url_for('finance.deductions') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('finance.deduction') }}">Deductions</a>
+        <a href="{{ url_for('finance.adjustments') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('finance.adjustment') }}">Adjustments</a>
+        <a href="{{ url_for('finance.payments') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('finance.payment') }}">Payments</a>
+
+        <div class="sidebar-section-label">Accounting &amp; Control</div>
+        <a href="{{ url_for('finance.ledger') }}" class="{{ 'active' if request.endpoint == 'finance.ledger' }}">Individual Ledger</a>
+        <a href="{{ url_for('reports.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reports.') }}">Reports</a>
+        <a href="{{ url_for('admin.reconciliation') }}" class="{{ 'active' if request.endpoint == 'admin.reconciliation' }}">Reconciliation</a>
+        <a href="{{ url_for('admin.audit_logs') }}" class="{{ 'active' if request.endpoint == 'admin.audit_logs' }}">Audit Logs</a>
+      {% elif current_user and current_user.role == 'partner' %}
+        <div class="sidebar-section-label">My Account</div>
+        <a href="{{ url_for('partner.dashboard') }}" class="{{ 'active' if request.endpoint == 'partner.dashboard' }}">My Dashboard</a>
+        <a href="{{ url_for('partner.records', section='deliveries') }}" class="{{ 'active' if request.view_args and request.view_args.get('section') == 'deliveries' }}">Deliveries</a>
+        <a href="{{ url_for('partner.records', section='incentives') }}" class="{{ 'active' if request.view_args and request.view_args.get('section') == 'incentives' }}">Incentives</a>
+        <a href="{{ url_for('partner.records', section='deductions') }}" class="{{ 'active' if request.view_args and request.view_args.get('section') == 'deductions' }}">Deductions</a>
+        <a href="{{ url_for('partner.records', section='payments') }}" class="{{ 'active' if request.view_args and request.view_args.get('section') == 'payments' }}">Payments</a>
+        <a href="{{ url_for('partner.records', section='ledger') }}" class="{{ 'active' if request.view_args and request.view_args.get('section') == 'ledger' }}">My Ledger</a>
+        <a href="{{ url_for('partner.profile') }}" class="{{ 'active' if request.endpoint == 'partner.profile' }}">Profile &amp; Password</a>
+      {% endif %}
+
+      <div class="sidebar-section-label">Preferences</div>
+      <a href="{{ url_for('auth.settings') }}" class="{{ 'active' if request.endpoint == 'auth.settings' }}">Account Settings</a>
+    </nav>
+
+    {% if current_user %}
+    <div class="sidebar-footer">
+      <div class="fw-semibold text-white text-truncate">{{ current_user.full_name }}</div>
+      <div class="text-secondary small">{{ 'Administrator' if current_user.role == 'admin' else current_user.partner.partner_code }}</div>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-light w-100">Sign Out</button>
+      </form>
+    </div>
+    {% endif %}
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar no-print">
+      <div class="d-flex align-items-center gap-3 min-w-0">
+        <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle" aria-label="Open menu">Menu</button>
+        <div class="min-w-0">
+          <div class="fw-semibold text-truncate">{% block page_title %}Overview{% endblock %}</div>
+          <div class="text-muted small">{% block page_subtitle %}{{ today_str }}{% endblock %}</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        {% block topbar_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <main class="app-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category if category in ['success','danger','warning','info'] else 'info' }} alert-dismissible fade show py-2 px-3 small no-print" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts_extra %}{% endblock %}
+</body>
+</html>

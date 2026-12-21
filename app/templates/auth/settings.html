@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Account Settings · {{ business_name }}{% endblock %}
+{% block page_title %}Account Settings{% endblock %}
+{% block page_subtitle %}{{ user.username }} · {{ 'Administrator' if user.role == 'admin' else 'Delivery Partner' }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Profile Information</h2></div>
+      <div class="panel-body">
+        <form method="post" data-lock-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="update_profile">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required maxlength="120">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Username</label>
+            <input type="text" class="form-control" value="{{ user.username }}" disabled>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Email</label>
+            <input type="email" class="form-control" value="{{ user.email }}" disabled>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm px-4">Save Name</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-header"><h2 class="h6 fw-semibold mb-0">Change Password</h2></div>
+      <div class="panel-body">
+        <form method="post" data-lock-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="change_password">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Current Password</label>
+            <input type="password" name="current_password" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">New Password</label>
+            <input type="password" name="new_password" class="form-control" required minlength="8">
+            <div class="form-text">Minimum 8 characters including letters and numbers.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Confirm New Password</label>
+            <input type="password" name="confirm_password" class="form-control" required minlength="8">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm px-4">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

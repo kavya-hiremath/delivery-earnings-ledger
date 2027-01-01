@@ -239,3 +239,16 @@ Therefore, database compatibility and full application functionality must be ver
 
 *Developed for academic learning and practical application of full-stack web development concepts.*
 - `docs/TESTING_GUIDE.md`
+## 📸 Application Screenshots
+
+### Admin Login
+![Admin Login](screenshots/admin_login.png)
+
+### Partner Login
+![Partner Login](screenshots/partner_login.png)
+
+### Admin Dashboard
+![Admin Dashboard](screenshots/admindashboard.png)
+
+### Partner Dashboard
+![Partner Dashboard](screenshots/partner_dashboard.png)

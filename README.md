@@ -234,6 +234,7 @@ Therefore, database compatibility and full application functionality must be ver
 **Category:** Full-Stack Web Application
 
 **Purpose:** Delivery management, earnings calculation and payment tracking.
+
 ## 📸 Application Screenshots
 
 ### Admin Login

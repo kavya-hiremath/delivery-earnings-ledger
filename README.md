@@ -238,13 +238,13 @@ Therefore, database compatibility and full application functionality must be ver
 ## 📸 Application Screenshots
 
 ### Admin Login
-![Admin Login](screenshots/admin_login.png)
+![Admin Login](screenshots/admin_login.png.png)
 
 ### Delivery Partner Login
-![Partner Login](screenshots/partner_login.png)
+![Partner Login](screenshots/partner_login.png.png)
 
 ### Admin Dashboard
-![Admin Dashboard](screenshots/admindashboard.png)
+![Admin Dashboard](screenshots/admindashboard.png.png)
 
 ### Delivery Partner Dashboard
-![Partner Dashboard](screenshots/partner_dashboard.png)
+![Partner Dashboard](screenshots/partner_dashboard.png.png)
